@@ -2763,6 +2763,13 @@ startTicker();
         gameData.timeouts.forEach(timeout => {
             timeout.nextEvents = [];
             
+            // Empezar con el marcador en el momento del time out
+            let scoreAfter = {
+                teamA: timeout.scoreBefore.teamA,
+                teamB: timeout.scoreBefore.teamB
+            };
+            
+            // Capturar los siguientes 5 eventos y calcular el marcador
             for (let i = timeout.eventIndex + 1; i < Math.min(timeout.eventIndex + 6, gameData.events.length); i++) {
                 if (i < gameData.events.length) {
                     const nextEvent = gameData.events[i];
@@ -2773,13 +2780,21 @@ startTicker();
                         gameTime: nextEvent.gameTime,
                         position: nextEvent.position
                     });
+                    
+                    // Actualizar el marcador si hay un gol en este evento
+                    const actions = nextEvent.actions[nextEvent.team] || [];
+                    if (actions.includes('gol')) {
+                        if (nextEvent.team === 'A') {
+                            scoreAfter.teamA++;
+                        } else {
+                            scoreAfter.teamB++;
+                        }
+                    }
                 }
             }
             
-            timeout.scoreAfter = {
-                teamA: gameData.teamA.score,
-                teamB: gameData.teamB.score
-            };
+            // Guardar el marcador tras los 5 eventos
+            timeout.scoreAfter = scoreAfter;
         });
     }
 
